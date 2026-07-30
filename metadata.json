@@ -1,5 +1,5 @@
 {
-  "name": "HK/TW Grocery Price Scanner & OCR AI",
+  "name": "格價精靈 - 超市 AI 特價比價助手",
   "description": "Specialized OCR and Vision AI assistant for Hong Kong & Taiwan supermarket receipts, shelf tags, and price tracking.",
   "requestFramePermissions": ["camera"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

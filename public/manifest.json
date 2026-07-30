@@ -1,0 +1,18 @@
+{
+  "short_name": "格價精靈",
+  "name": "格價精靈 - 超市 AI 特價比價助手",
+  "icons": [
+    {
+      "src": "/src/assets/images/grocery_price_wizard_icon_1785430302048.jpg",
+      "type": "image/jpeg",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "display": "standalone",
+  "orientation": "portrait",
+  "description": "香港與台灣超市 AI OCR 標籤及收據掃瞄特價追蹤助手"
+}

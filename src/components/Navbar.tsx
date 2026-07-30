@@ -20,16 +20,19 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, savedCo
               className="flex items-center space-x-2.5 cursor-pointer"
               onClick={() => setActiveTab('single')}
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-rose-500/20 shrink-0">
-                <Store className="w-5 h-5" />
-              </div>
+              <img
+                src="/src/assets/images/grocery_price_wizard_icon_1785430302048.jpg"
+                alt="格價精靈 App Logo"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-rose-500/40 shadow-md object-cover shrink-0"
+              />
               <div>
                 <div className="flex items-center space-x-1.5">
-                  <span className="font-bold text-base sm:text-lg tracking-tight text-white">
-                    港台超市 OCR 辨識
+                  <span className="font-extrabold text-base sm:text-lg tracking-tight text-white flex items-center space-x-1">
+                    <span>格價精靈</span>
+                    <span className="text-amber-400 text-xs sm:text-sm font-bold">(超市比價)</span>
                   </span>
                   <span className="px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    v1.0.0 穩定版
+                    v1.0.0
                   </span>
                   <button
                     onClick={(e) => {

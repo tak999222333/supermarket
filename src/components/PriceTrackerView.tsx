@@ -124,16 +124,14 @@ export const PriceTrackerView: React.FC<PriceTrackerViewProps> = ({
 
   // Generate WhatsApp formatted share message
   const getWhatsAppShareText = () => {
-    const shareLink = getFamilyShareLink();
     if (historyItems.length === 0) {
-      return `🛒 *屋企超市 AI 特價比價助手*\n\n👉 點擊開啟比價 App：\n${shareLink}\n\n💡 *iPhone 安裝教學*：在 Safari 開啟連結 ➔ 點底部「分享 ⬆️」➔ 點「加入主畫面」即可當 App 隨時免費使用！`;
+      return `🛒 *格價精靈 - 比價清單*\n\n(目前比價簿尚未有儲存的商品紀錄)`;
     }
     const itemsList = historyItems
-      .slice(0, 10)
       .map((i) => `📍 [${i.store || '超市'}] ${i.item} : *$${i.price.toFixed(1)}*`)
       .join('\n');
 
-    return `🛒 *屋企超市特價比價清單* (共${historyItems.length}項):\n\n${itemsList}\n\n👉 點擊開啟並自動同步比價簿：\n${shareLink}\n\n💡 *iPhone 安裝教學*：在 Safari 開啟 ➔ 點選底部「分享 ⬆️」➔ 點選「加入主畫面」即可化身手機 App！`;
+    return `🛒 *比價清單* (共${historyItems.length}項):\n\n${itemsList}`;
   };
 
   const handleWhatsAppShare = () => {
@@ -250,16 +248,6 @@ export const PriceTrackerView: React.FC<PriceTrackerViewProps> = ({
         </div>
 
         <div className="flex items-center space-x-2 w-full sm:w-auto flex-wrap gap-y-2">
-          {onOpenInstallGuide && (
-            <button
-              onClick={onOpenInstallGuide}
-              className="px-3.5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl shadow-md shadow-rose-600/30 flex items-center justify-center space-x-1.5 transition-all min-h-[40px]"
-            >
-              <Smartphone className="w-4 h-4" />
-              <span>加到 iPhone 主畫面</span>
-            </button>
-          )}
-
           <button
             onClick={handleWhatsAppShare}
             className="flex-1 sm:flex-initial px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/30 flex items-center justify-center space-x-1.5 transition-all min-h-[40px]"

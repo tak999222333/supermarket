@@ -38,17 +38,19 @@ export const IPhoneInstallModal: React.FC<IPhoneInstallModalProps> = ({ isOpen, 
 
         {/* Modal Header */}
         <div className="flex items-center space-x-3">
-          <div className="w-11 h-11 rounded-2xl bg-rose-600/20 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
-            <Smartphone className="w-6 h-6" />
-          </div>
+          <img
+            src="/src/assets/images/grocery_price_wizard_icon_1785430302048.jpg"
+            alt="格價精靈"
+            className="w-12 h-12 rounded-2xl border border-rose-500/40 shadow-lg object-cover shrink-0"
+          />
           <div>
             <h3 className="font-bold text-lg text-white flex items-center space-x-2">
-              <span>加到 iPhone 主畫面</span>
+              <span>「格價精靈」加到主畫面</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold">
-                iOS 秘技
+                iOS 原生圖示
               </span>
             </h3>
-            <p className="text-xs text-slate-400">免下載 App Store，10秒化身原生 iPhone 手機 App</p>
+            <p className="text-xs text-slate-400">免下載 App Store，10秒化身「格價精靈」手機獨立 App</p>
           </div>
         </div>
 
