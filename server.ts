@@ -115,34 +115,57 @@ app.post('/api/ocr', async (req, res) => {
       text: "Analyze this image and extract store name, clean product name in Traditional Chinese with specifications, and calculated unit price.",
     };
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.6-flash',
-      contents: { parts: [imagePart, promptPart] },
-      config: {
-        systemInstruction: SYSTEM_PROMPT,
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            store: {
-              type: Type.STRING,
-              description: "Store name in HK/TW (e.g., 惠康, 百佳, Donki, AEON, HKTVmall) or empty string",
-            },
-            item: {
-              type: Type.STRING,
-              description: "Product name and size/specification in Traditional Chinese (e.g. 明治鮮奶 930ml)",
-            },
-            price: {
-              type: Type.NUMBER,
-              description: "Unit price as a number in HKD or TWD",
+    // Model fallback helper to try multiple models if quota is hit
+    const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-3.6-flash'];
+    let responseText = '';
+    let lastError = null;
+
+    for (const modelName of candidateModels) {
+      try {
+        const response = await ai.models.generateContent({
+          model: modelName,
+          contents: { parts: [imagePart, promptPart] },
+          config: {
+            systemInstruction: SYSTEM_PROMPT,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                store: {
+                  type: Type.STRING,
+                  description: "Store name in HK/TW (e.g., 惠康, 百佳, Donki, AEON, HKTVmall) or empty string",
+                },
+                item: {
+                  type: Type.STRING,
+                  description: "Product name and size/specification in Traditional Chinese (e.g. 明治鮮奶 930ml)",
+                },
+                price: {
+                  type: Type.NUMBER,
+                  description: "Unit price as a number in HKD or TWD",
+                },
+              },
+              required: ['store', 'item', 'price'],
             },
           },
-          required: ['store', 'item', 'price'],
-        },
-      },
-    });
+        });
+        responseText = response.text || '{}';
+        break; // Success!
+      } catch (err: any) {
+        console.warn(`Model ${modelName} failed or quota hit:`, err.message || err);
+        lastError = err;
+      }
+    }
 
-    const rawText = response.text || '{}';
+    if (!responseText && lastError) {
+      if (lastError.message?.includes('429') || lastError.message?.includes('RESOURCE_EXHAUSTED')) {
+        return res.status(429).json({
+          error: 'Google Gemini AI 免費額度暫時用完，請等待幾秒鐘後再試，或手動輸入商品資料。',
+        });
+      }
+      throw lastError;
+    }
+
+    const rawText = responseText || '{}';
     let parsedJson;
     try {
       parsedJson = JSON.parse(rawText);
@@ -208,35 +231,57 @@ app.post('/api/ocr-batch', async (req, res) => {
       text: "Scan this supermarket receipt and extract all listed items, store name, and prices.",
     };
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.6-flash',
-      contents: { parts: [imagePart, promptPart] },
-      config: {
-        systemInstruction: BATCH_SYSTEM_PROMPT,
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            store: { type: Type.STRING },
-            items: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  item: { type: Type.STRING },
-                  price: { type: Type.NUMBER },
-                },
-                required: ['item', 'price'],
-              },
-            },
-            totalPrice: { type: Type.NUMBER },
-          },
-          required: ['store', 'items'],
-        },
-      },
-    });
+    const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-3.6-flash'];
+    let responseText = '';
+    let lastError = null;
 
-    const rawText = response.text || '{}';
+    for (const modelName of candidateModels) {
+      try {
+        const response = await ai.models.generateContent({
+          model: modelName,
+          contents: { parts: [imagePart, promptPart] },
+          config: {
+            systemInstruction: BATCH_SYSTEM_PROMPT,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                store: { type: Type.STRING },
+                items: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      item: { type: Type.STRING },
+                      price: { type: Type.NUMBER },
+                    },
+                    required: ['item', 'price'],
+                  },
+                },
+                totalPrice: { type: Type.NUMBER },
+              },
+              required: ['store', 'items'],
+            },
+          },
+        });
+        responseText = response.text || '{}';
+        break;
+      } catch (err: any) {
+        console.warn(`Batch Model ${modelName} failed or quota hit:`, err.message || err);
+        lastError = err;
+      }
+    }
+
+    if (!responseText && lastError) {
+      if (lastError.message?.includes('429') || lastError.message?.includes('RESOURCE_EXHAUSTED')) {
+        return res.status(429).json({
+          error: 'Google Gemini AI 免費額度暫時用完，請等待幾秒鐘後再試，或手動輸入商品資料。',
+        });
+      }
+      throw lastError;
+    }
+
+    const rawText = responseText || '{}';
     let parsedJson;
     try {
       parsedJson = JSON.parse(rawText);
